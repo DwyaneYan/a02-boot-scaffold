@@ -423,7 +423,7 @@ public class RedisUtils {
      */
     public static <T> void setCacheMapValue(final String key, final String hKey, final T value) {
         RMap<String, T> rMap = CLIENT.getMap(key);
-        rMap.put(hKey, value);
+        rMap.fastPut(hKey, value);
     }
 
     /**
@@ -457,12 +457,11 @@ public class RedisUtils {
      * @param hKeys Hash键
      */
     public static <T> void delMultiCacheMapValue(final String key, final Set<String> hKeys) {
-        RBatch batch = CLIENT.createBatch();
-        RMapAsync<String, T> rMap = batch.getMap(key);
-        for (String hKey : hKeys) {
-            rMap.removeAsync(hKey);
+        if (hKeys.isEmpty()) {
+            return;
         }
-        batch.execute();
+        RMap<String, T> rMap = getClient().getMap(key);
+        rMap.fastRemove(hKeys.toArray(String[]::new));
     }
 
     /**
